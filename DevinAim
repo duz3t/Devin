@@ -1,0 +1,262 @@
+local _IN,_C3,_UO,_US,_U2,_V2,_UD,_MR,_MC,_EF=Instance.new,Color3.fromRGB,UDim2.fromOffset,UDim2.fromScale,UDim2.new,Vector2.new,UDim.new,math.random,math.clamp,Enum.Font
+local a=game:GetService('Players').LocalPlayer local function __banner(b,c,d)
+local e=a:FindFirstChildOfClass('PlayerGui')or a:WaitForChild('PlayerGui')local
+f=_IN('ScreenGui')f.Name='AimAssistDebug'f.ResetOnSpawn=false f.Parent=
+e local g=_IN('TextLabel')g.Size=_U2(0.9,0,0,0)g.AutomaticSize=
+Enum.AutomaticSize.Y g.Position=_U2(0.5,0,0,10)g.AnchorPoint=_V2(
+0.5,0)g.BackgroundColor3=_C3(15,15,18)g.BackgroundTransparency=0.2 g.
+TextColor3=c g.TextSize=14 g.Font=_EF.Code g.TextWrapped=true g.Text=b g.
+Parent=f task.delay(d,function()f:Destroy()end)end __banner(
+'AimAssist: loading...',_C3(255,220,90),4)local aa,ab=xpcall(function
+()local b=game:GetService('Players')local c=game:GetService('RunService')local d
+=game:GetService('UserInputService')local e=game:GetService('Workspace')local f=
+b.LocalPlayer local g=e.CurrentCamera local h={TOUCH_ONLY=true,
+ENABLED_BY_DEFAULT=true,STRENGTH=0.45,RANGE=250,CONE=12,CIRCLE_ENABLED=true,
+CIRCLE_RADIUS=90,CIRCLE_THICKNESS=3,CIRCLE_TRANSPARENCY=0.25,RGB_ENABLED=true,
+RGB_SPEED=20,WEATHER='rain',WEATHER_INTENSITY=12,WEATHER_SPEED=1,THUNDER_SPEED=1
+,SUN_SPIN=1,RAIN_STYLE='water',CIRCLE_COLOR=_C3(255,255,255),
+MAX_TURN_RATE=90,DEADZONE=0.6,SMOOTHING=0.35,IGNORE_TEAMMATES=true,AIM_PARTS={
+'UpperTorso','Torso','Head','HumanoidRootPart'},REQUIRE_ATTRIBUTE=nil,
+SEE_THROUGH={'Effects','Bullets','Glass'}}local i,j=10,2000 local k,l=20,400
+local m,n=1,720 local o=h.ENABLED_BY_DEFAULT local p local q=RaycastParams.new()
+q.FilterType=Enum.RaycastFilterType.Exclude q.IgnoreWater=true q.
+RespectCanCollide=false local function isSeeThrough(r)local s=r while s and s~=e
+do if s:GetAttribute('AimAssistSeeThrough')then return true end for t,u in
+ipairs(h.SEE_THROUGH)do if s.Name==u then return true end end s=s.Parent end
+return false end local function getAimPart(r)for s,t in ipairs(h.AIM_PARTS)do
+local u=r:FindFirstChild(t)if u and u:IsA('BasePart')then return u end end
+return nil end local function isAlive(r)local s=r and r:FindFirstChildOfClass(
+'Humanoid')return s~=nil and s.Health>0 and s:GetState()~=Enum.HumanoidStateType
+.Dead end local function hasLineOfSight(r,s,t)q.FilterDescendantsInstances=t
+local u=s-r local v=e:Raycast(r,u,q)local w=0 while v and isSeeThrough(v.
+Instance)and w<6 do w+=1 local x=table.clone(t)table.insert(x,v.Instance)t=x q.
+FilterDescendantsInstances=t v=e:Raycast(r,u,q)end return v==nil end
+local function canTarget(r)if r==f then return false end if h.IGNORE_TEAMMATES
+and f.Team and r.Team==f.Team then return false end return true end
+local function inAcquisitionZone(r)if h.CIRCLE_ENABLED then local s,t=g:
+WorldToViewportPoint(r.Position)if not t then return false,math.huge end local u
+=g.ViewportSize/2 local v=(_V2(s.X,s.Y)-u).Magnitude return v<=h.
+CIRCLE_RADIUS,v end local s=r.Position-g.CFrame.Position local t=g.CFrame.
+LookVector:Dot(s.Unit)local u=math.acos(_MC(t,-1,1))return u<=math.rad(h.
+CONE),math.deg(u)end local function findTarget()local r=f.Character if not
+isAlive(r)then return nil end local s=g.CFrame.Position local u,v,t=math.huge,(
+math.huge)for w,x in ipairs(b:GetPlayers())do if canTarget(x)then local y=x.
+Character if isAlive(y)then local z=getAimPart(y)if z then local A=(z.Position-s
+).Magnitude if A>0.1 and A<=h.RANGE then local B,C=inAcquisitionZone(z)if B then
+local D=C<u*0.95 or(C<=u*1.05 and A<v)if D and hasLineOfSight(s,z.Position,{r,y,
+g})then t,u,v=z,C,A end end end end end end end return t end local function
+shouldRun()if not o then return false end if h.STRENGTH<=0 then return false end
+if h.REQUIRE_ATTRIBUTE and not f:GetAttribute(h.REQUIRE_ATTRIBUTE)then return
+false end return true end local r local function onRender(s)g=e.CurrentCamera if
+not g then return end if r then r(s)end if not shouldRun()then p=nil return end
+local t=findTarget()p=t if not t then return end local u=g.CFrame local v=u.
+Position local w=CFrame.lookAt(v,t.Position,u.UpVector)local x=math.acos(math.
+clamp(u.LookVector:Dot(w.LookVector),-1,1))local y=math.rad(h.DEADZONE)if x<=y
+then return end local z=math.rad(h.MAX_TURN_RATE)*h.STRENGTH*s local A=math.min(
+z,x-y)local B=h.CIRCLE_ENABLED and math.rad(_MC(g.FieldOfView*h.
+CIRCLE_RADIUS/g.ViewportSize.Y,2,45))or math.rad(h.CONE)local C=_MC((x-y)
+/B,0,1)A*=(0.35+0.65*C)*(1-h.SMOOTHING*0.5)local D=_MC(A/x,0,1)g.CFrame=u
+:Lerp(w,D)end c:BindToRenderStep('MobileAimAssist',Enum.RenderPriority.Camera.
+Value+1,onRender)local s=_C3(60,200,130)local t=_C3(85,90,
+102)local u=_C3(24,26,32)local v=_C3(34,37,45)local w=
+_C3(48,52,62)local x=_C3(200,205,215)local function corner
+(y,z)local A=_IN('UICorner')A.CornerRadius=_UD(0,z or 8)A.Parent=y
+return A end local function stroke(y,z,A)local B=_IN('UIStroke')B.Color
+=z or _C3(0,0,0)B.Thickness=A or 1 B.Transparency=0.4 B.Parent=y
+return B end local function gradient(y,z,A)local B=_IN('UIGradient')B.
+Rotation=90 B.Color=ColorSequence.new(z,A)B.Parent=y return B end local function
+addShadow(y,z,A)local B=_IN('ImageLabel')B.Name='Shadow'B.AnchorPoint=
+_V2(0.5,0.5)B.Position=_U2(0.5,0,0.5,4)B.Size=_U2(1,z,1,z)B.
+BackgroundTransparency=1 B.Image='rbxassetid://6014261993'B.ImageColor3=Color3.
+new(0,0,0)B.ImageTransparency=A or 0.5 B.ScaleType=Enum.ScaleType.Slice B.
+SliceCenter=Rect.new(49,49,450,450)B.ZIndex=0 B.Parent=y return B end local y=
+_IN('ScreenGui')y.Name='AimAssistGui'y.ResetOnSpawn=false y.
+IgnoreGuiInset=true y.ZIndexBehavior=Enum.ZIndexBehavior.Sibling y.Parent=f:
+WaitForChild('PlayerGui')local z=_IN('Frame')z.Name='FovCircle'z.
+AnchorPoint=_V2(0.5,0.5)z.Position=_US(0.5,0.5)z.Size=UDim2.
+fromOffset(h.CIRCLE_RADIUS*2,h.CIRCLE_RADIUS*2)z.BackgroundTransparency=1 z.
+ZIndex=0 z.Parent=y local A=_IN('UICorner')A.CornerRadius=_UD(0.5,
+0)A.Parent=z local B=_IN('UIStroke')B.Color=h.CIRCLE_COLOR B.Thickness=
+h.CIRCLE_THICKNESS B.Transparency=h.CIRCLE_TRANSPARENCY B.Parent=z local C=0 r=
+function(D)z.Visible=o and h.CIRCLE_ENABLED if not z.Visible then return end
+local E=h.CIRCLE_RADIUS*2 if z.Size.X.Offset~=E then z.Size=_UO(E,E
+)end B.Thickness=h.CIRCLE_THICKNESS if h.RGB_ENABLED then C=(C+h.RGB_SPEED*D/360
+)%1 B.Color=Color3.fromHSV(C,0.85,1)else B.Color=h.CIRCLE_COLOR end end local D=
+_IN('Frame')D.Name='Holder'D.Size=_UO(74,74)D.Position=
+_U2(0.078,0,0.38,-37)D.BackgroundTransparency=1 D.Active=true D.Parent=y
+local E=_IN('TextButton')E.Name='Toggle'E.Size=_US(1,1)E.
+BackgroundColor3=u E.BackgroundTransparency=0.05 E.AutoButtonColor=false E.Text=
+'AIM\nOFF'E.TextColor3=Color3.new(1,1,1)E.TextSize=16 E.Font=_EF.
+GothamBold E.ZIndex=2 E.Parent=D corner(E,18)local F=stroke(E,_C3(70,
+76,90),1.5)gradient(E,_C3(255,255,255),_C3(215,218,228))
+local G=_IN('UIScale')G.Parent=E local H=_IN('TextButton')H.
+Name='Settings'H.Size=_UO(26,26)H.Position=_U2(1,-6,0,-6)H.
+AnchorPoint=_V2(0.5,0.5)H.BackgroundColor3=u H.Text='\u{20aa}'H.
+TextColor3=Color3.new(1,1,1)H.TextSize=14 H.Font=_EF.GothamBold H.ZIndex=3
+H.Parent=D corner(H,13)stroke(H,_C3(70,76,90),1.5)gradient(H,Color3.
+fromRGB(255,255,255),_C3(215,218,228))local I=_IN('Frame')I.
+Name='Panel'I.Size=_UO(228,250)I.Position=_U2(0.985,0,0.075,0
+)I.AnchorPoint=_V2(1,0)I.BackgroundColor3=u I.BackgroundTransparency=
+0.05 I.Visible=false I.Active=true I.Parent=y corner(I,16)stroke(I,Color3.
+fromRGB(70,76,90),1.5)local J=gradient(I,_C3(255,255,255),Color3.
+fromRGB(215,218,228))addShadow(I,34,0.4)local K=_IN('Frame')K.Name=
+'Weather'K.Size=_US(1,1)K.Position=_US(0.5,0.5)K.
+AnchorPoint=_V2(0.5,0.5)K.BackgroundTransparency=1 K.ClipsDescendants=
+true K.ZIndex=1 K.Parent=I corner(K,16)local L=_IN('Frame')L.Size=UDim2
+.new(1,0,0.45,0)L.BackgroundColor3=_C3(225,232,255)L.
+BackgroundTransparency=1 L.BorderSizePixel=0 L.ZIndex=1 L.Parent=K local M=
+_IN('UIGradient')M.Rotation=90 M.Transparency=NumberSequence.new(0,1)M.
+Parent=L local N={}for O=1,6 do local P=_IN('Frame')P.AnchorPoint=
+_V2(0.5,1)P.BackgroundColor3=_C3(175,205,255)P.
+BorderSizePixel=0 P.Visible=false P.ZIndex=1 P.Parent=K corner(P,2)N[O]={frame=P
+,t=0,x=0}end local function spawnSplash(O)for P,Q in ipairs(N)do if Q.t<=0 then
+Q.t=0.3 Q.x=O Q.frame.Visible=true return end end end local O=_IN(
+'TextLabel')O.Name='Sun'O.Size=_UO(24,24)O.Position=_U2(1,0,0
+,-1)O.AnchorPoint=_V2(1,0)O.BackgroundTransparency=1 O.Text=
+'\u{2600}\u{fe0f}'O.TextScaled=true O.Visible=false O.ZIndex=3 O.Parent=I local
+P={}local function rebuildWeather()for Q,R in ipairs(P)do R.frame:Destroy()end
+table.clear(P)if h.WEATHER=='off'then return end if h.WEATHER=='sun'then return
+end local Q=h.WEATHER=='snow'for R=1,_MC(h.WEATHER_INTENSITY,1,40)do
+local S if Q then S=_IN('Frame')local T=_MR(3,5)S.Size=UDim2.
+fromOffset(T,T)S.BackgroundColor3=_C3(245,250,255)S.
+BackgroundTransparency=0.2+_MR()*0.35 S.BorderSizePixel=0 corner(S,T)
+elseif h.RAIN_STYLE=='fire'then S=_IN('TextLabel')S.
+BackgroundTransparency=1 S.Text='\u{1f525}'S.TextSize=_MR(9,14)S.Size=
+_UO(14,14)else S=_IN('Frame')S.Size=_UO(2,
+_MR(8,18))S.BackgroundColor3=_C3(160,195,255)S.
+BackgroundTransparency=0.62+_MR()*0.25 S.BorderSizePixel=0 corner(S,2)
+end S.ZIndex=1 S.Parent=K table.insert(P,{frame=S,x=_MR(),y=_MR(
+),phase=_MR()*6.28,speed=Q and(0.05+_MR()*0.06)or(0.14+math.
+random()*0.2)})end end local function applyWeatherTheme()O.Visible=h.WEATHER==
+'sun'if h.WEATHER=='snow'then I.BackgroundColor3=_C3(255,255,255)J.
+Color=ColorSequence.new(_C3(96,148,225),_C3(228,236,246))
+elseif h.WEATHER=='sun'then I.BackgroundColor3=_C3(255,255,255)J.
+Color=ColorSequence.new(_C3(250,208,88),_C3(238,138,66))
+else I.BackgroundColor3=u J.Color=ColorSequence.new(_C3(255,255,255),
+_C3(215,218,228))end end local Q=0 local R=0 local S=5 c.Heartbeat:
+Connect(function(T)Q+=T H.Rotation=(H.Rotation+55*T)%360 G.Scale=1+0.035*math.
+sin(Q*2.4)if not I.Visible or h.WEATHER=='off'then return end if h.WEATHER==
+'sun'then O.Rotation=(O.Rotation+55*_MC(h.SUN_SPIN,0,10)*T)%360 return
+end local U=h.WEATHER=='snow'local V=_MC(h.WEATHER_SPEED,0.1,10)for W,X
+in ipairs(P)do X.y+=X.speed*V*T if U then X.x=(X.x+math.sin(Q+X.phase)*0.04*V*T)
+%1 end if X.y>1 then if not U then spawnSplash(X.x)end X.y=-6E-2 X.x=math.
+random()end X.frame.Position=_US(X.x,X.y)end for W,X in ipairs(N)do
+if X.t>0 then X.t-=T local Y=1-math.max(X.t,0)/0.3 X.frame.Size=UDim2.
+fromOffset(5+11*Y,2)X.frame.Position=_U2(X.x,0,1,-1)X.frame.
+BackgroundTransparency=0.35+0.65*Y X.frame.Visible=X.t>0 end end if not U then
+if R>0 then R-=T local W=1-math.max(R,0)/0.35 L.BackgroundTransparency=math.
+clamp(0.55+0.45*W+0.12*math.sin(W*22),0,1)else L.BackgroundTransparency=1 S-=T
+if S<=0 then R=0.35 S=(4+_MR()*7)/_MC(h.THUNDER_SPEED,0.1,10)end
+end else L.BackgroundTransparency=1 end end)local T=_IN('UIPadding')T.
+PaddingTop=_UD(0,10)T.PaddingBottom=_UD(0,10)T.PaddingLeft=_UD(0,
+10)T.PaddingRight=_UD(0,10)T.Parent=I local U=_IN('TextLabel')U.
+Size=_U2(1,0,0,22)U.Position=_U2(0,0,0,0)U.BackgroundTransparency=1
+U.Text='AIM ASSIST'U.TextColor3=Color3.new(1,1,1)U.TextSize=15 U.Font=_EF.
+GothamBold U.TextXAlignment=Enum.TextXAlignment.Left U.LayoutOrder=0 U.Active=
+true U.ZIndex=2 U.Parent=I local V=_IN('ScrollingFrame')V.Name='Scroll'
+V.Size=_U2(1,0,1,-28)V.Position=_U2(0,0,0,28)V.
+BackgroundTransparency=1 V.BorderSizePixel=0 V.ScrollBarThickness=4 V.
+ScrollBarImageColor3=_C3(120,128,145)V.CanvasSize=_U2(0,0,0,0)V
+.AutomaticCanvasSize=Enum.AutomaticSize.Y V.ScrollingDirection=Enum.
+ScrollingDirection.Y V.LayoutOrder=1 V.ZIndex=2 V.Parent=I local W=_IN(
+'UIListLayout')W.FillDirection=Enum.FillDirection.Vertical W.SortOrder=Enum.
+SortOrder.LayoutOrder W.Padding=_UD(0,6)W.Parent=V local function
+sectionLabel(X,Y)local Z=_IN('TextLabel')Z.Size=_U2(1,0,0,16)Z.
+BackgroundTransparency=1 Z.Text=string.upper(X)Z.TextColor3=_C3(130,
+138,152)Z.TextSize=10 Z.Font=_EF.GothamBold Z.TextXAlignment=Enum.
+TextXAlignment.Left Z.LayoutOrder=Y Z.Parent=V return Z end local function
+createRow(X)local Y=_IN('Frame')Y.Size=_U2(1,-8,0,34)Y.
+BackgroundColor3=v Y.BackgroundTransparency=0.25 Y.LayoutOrder=X Y.Parent=V
+corner(Y,8)local Z=_IN('UIPadding')Z.PaddingLeft=_UD(0,8)Z.
+PaddingRight=_UD(0,4)Z.Parent=Y local _=_IN('TextLabel')_.Size=
+_U2(0.56,0,1,0)_.BackgroundTransparency=1 _.TextColor3=x _.TextSize=12 _.
+Font=_EF.GothamMedium _.TextXAlignment=Enum.TextXAlignment.Left _.
+TextWrapped=true _.Parent=Y return Y,_ end local function createField(X,Y,Z,_)
+local aa,ab=createRow(Y)ab.Text=X local ac=_IN('TextBox')ac.Size=UDim2.
+new(0.4,0,0,26)ac.Position=_U2(1,-4,0.5,0)ac.AnchorPoint=_V2(1,0.5
+)ac.BackgroundColor3=w ac.TextColor3=Color3.new(1,1,1)ac.TextSize=13 ac.Font=
+_EF.GothamMedium ac.ClearTextOnFocus=false ac.Text=tostring(Z())ac.Parent=
+aa corner(ac,6)stroke(ac,_C3(80,86,100),1)ac.FocusLost:Connect(
+function()local ad=tonumber(ac.Text)if ad then ac.Text=tostring(_(ad))else ac.
+Text=tostring(Z())end end)return ac end local function createSwitch(aa,ab,ac,ad)
+local X,Y=createRow(ab)Y.Text=aa local Z=_IN('TextButton')Z.Size=UDim2.
+fromOffset(52,24)Z.Position=_U2(1,-4,0.5,0)Z.AnchorPoint=_V2(1,0.5
+)Z.AutoButtonColor=false Z.TextSize=11 Z.Font=_EF.GothamBold Z.TextColor3=
+Color3.new(1,1,1)Z.Parent=X corner(Z,12)local function refresh()local _=ac()Z.
+Text=_ and'ON'or'OFF'Z.BackgroundColor3=_ and s or t end Z.MouseButton1Click:
+Connect(function()ad(not ac())refresh()end)refresh()return Z end local function
+createCycle(aa,ab,ac,ad,X)local Y,Z=createRow(ab)Z.Text=aa local _=_IN(
+'TextButton')_.Size=_UO(62,24)_.Position=_U2(1,-4,0.5,0)_.
+AnchorPoint=_V2(1,0.5)_.AutoButtonColor=false _.BackgroundColor3=w _.
+TextSize=11 _.Font=_EF.GothamBold _.TextColor3=Color3.new(1,1,1)_.Parent=Y
+corner(_,12)stroke(_,_C3(80,86,100),1)local function refresh()_.Text=
+string.upper(ad())end _.MouseButton1Click:Connect(function()local ae=ad()for af,
+ag in ipairs(ac)do if ag==ae then X(ac[af%#ac+1])break end end refresh()end)
+refresh()return _ end local function round(aa,ab)local ac=10^(ab or 0)return
+math.floor(aa*ac+0.5)/ac end sectionLabel('Assist',1)createField(
+'Strength (0-500%)',2,function()return round(h.STRENGTH*100)end,function(aa)h.
+STRENGTH=_MC(aa,0,500)/100 return round(h.STRENGTH*100)end)createField(
+'Range (studs)',3,function()return round(h.RANGE)end,function(aa)h.RANGE=math.
+clamp(aa,i,j)return round(h.RANGE)end)createField('Smoothing (0-100%)',4,
+function()return round(h.SMOOTHING*100)end,function(aa)h.SMOOTHING=_MC(aa
+,0,100)/100 return round(h.SMOOTHING*100)end)sectionLabel('FOV Circle',5)
+createSwitch('Show circle',6,function()return h.CIRCLE_ENABLED end,function(aa)h
+.CIRCLE_ENABLED=aa end)createField('Circle size (px)',7,function()return round(h
+.CIRCLE_RADIUS)end,function(aa)h.CIRCLE_RADIUS=_MC(aa,k,l)return round(h.
+CIRCLE_RADIUS)end)createSwitch('RGB colors',8,function()return h.RGB_ENABLED end
+,function(aa)h.RGB_ENABLED=aa end)createField('RGB speed (deg/s)',9,function()
+return round(h.RGB_SPEED)end,function(aa)h.RGB_SPEED=_MC(aa,m,n)return
+round(h.RGB_SPEED)end)sectionLabel('Weather',10)local aa createCycle('Mode',11,{
+'rain','snow','sun','off'},function()return h.WEATHER end,function(ab)h.WEATHER=
+ab rebuildWeather()applyWeatherTheme()if aa then aa.Visible=ab=='sun'end end)
+createField('Intensity (1-40)',12,function()return round(h.WEATHER_INTENSITY)end
+,function(ab)h.WEATHER_INTENSITY=_MC(ab,1,40)rebuildWeather()return
+round(h.WEATHER_INTENSITY)end)createField('Speed (0.1-10x)',13,function()return
+round(h.WEATHER_SPEED,1)end,function(ab)h.WEATHER_SPEED=_MC(ab,0.1,10)
+return round(h.WEATHER_SPEED,1)end)createCycle('Rain particle',14,{'water',
+'fire'},function()return h.RAIN_STYLE end,function(ab)h.RAIN_STYLE=ab
+rebuildWeather()end)createField('Thunder (0.1-10x)',15,function()return round(h.
+THUNDER_SPEED,1)end,function(ab)h.THUNDER_SPEED=_MC(ab,0.1,10)return
+round(h.THUNDER_SPEED,1)end)local ab=createField('Sun spin (0-10x)',16,function(
+)return round(h.SUN_SPIN,1)end,function(ab)h.SUN_SPIN=_MC(ab,0,10)return
+round(h.SUN_SPIN,1)end)aa=ab.Parent aa.Visible=h.WEATHER=='sun'local ac=Instance
+.new('TextLabel')ac.Size=_U2(1,-8,0,28)ac.BackgroundColor3=v ac.
+BackgroundTransparency=0.25 ac.Text='Target: none'ac.TextColor3=_C3(
+210,215,225)ac.TextSize=12 ac.Font=_EF.Gotham ac.TextXAlignment=Enum.
+TextXAlignment.Left ac.TextWrapped=true ac.LayoutOrder=17 ac.Parent=V corner(ac,
+8)local ad=_IN('UIPadding')ad.PaddingLeft=_UD(0,8)ad.PaddingRight=
+_UD(0,8)ad.Parent=ac local ae=_IN('TextLabel')ae.Size=_U2(1,
+-8,0,34)ae.BackgroundColor3=v ae.BackgroundTransparency=0.25 ae.Text=
+'Tap AIM to toggle, drag to move.'ae.TextColor3=_C3(195,200,212)ae.
+TextSize=11 ae.Font=_EF.Gotham ae.TextXAlignment=Enum.TextXAlignment.Left
+ae.TextWrapped=true ae.LayoutOrder=18 ae.Parent=V corner(ae,8)local af=Instance.
+new('UIPadding')af.PaddingLeft=_UD(0,8)af.PaddingRight=_UD(0,8)af.
+Parent=ae local function refreshToggle()E.Text=o and'AIM\nON'or'AIM\nOFF'E.
+TextColor3=o and s or _C3(150,156,168)F.Color=o and s or Color3.
+fromRGB(70,76,90)end local function setEnabled(ag)o=ag if not o then p=nil end
+refreshToggle()end refreshToggle()rebuildWeather()applyWeatherTheme()local ag=8
+local function toPixelPosition(X)local Y=X.Parent.AbsoluteSize local Z=X.
+Position local _=Z.X.Scale*Y.X+Z.X.Offset-X.AnchorPoint.X*X.AbsoluteSize.X local
+ah=Z.Y.Scale*Y.Y+Z.Y.Offset-X.AnchorPoint.Y*X.AbsoluteSize.Y return UDim2.
+fromOffset(math.floor(_),math.floor(ah))end local function makeDraggable(ah,X,Y)
+local Z,_,ai local aj=false local function update(ak)local al=ak.Position-_
+local am=ah.Parent.AbsoluteSize local an=_MC(ai.X.Offset+al.X,0,math.max(
+0,am.X-ah.AbsoluteSize.X))local ao=_MC(ai.Y.Offset+al.Y,0,math.max(0,am.Y
+-ah.AbsoluteSize.Y))ah.Position=_U2(0,an,0,ao)end X.InputBegan:Connect(
+function(ak)if ak.UserInputType~=Enum.UserInputType.Touch and ak.UserInputType~=
+Enum.UserInputType.MouseButton1 then return end Z=ak _=ak.Position ai=
+toPixelPosition(ah)ah.AnchorPoint=Vector2.zero ah.Position=ai aj=false end)X.
+InputChanged:Connect(function(ak)if ak==Z and _ then if(ak.Position-_).Magnitude
+>ag then aj=true end if aj then update(ak)end end end)X.InputEnded:Connect(
+function(ak)if ak~=Z then return end Z,_=nil,nil if not aj and Y then Y()end end
+)end makeDraggable(D,E,function()setEnabled(not o)end)makeDraggable(I,U,nil)H.
+MouseButton1Click:Connect(function()I.Visible=not I.Visible end)task.spawn(
+function()while y.Parent do if I.Visible then local ah=p if ah and ah.Parent
+then local ai=b:GetPlayerFromCharacter(ah.Parent)local aj=g and(ah.Position-g.
+CFrame.Position).Magnitude or 0 ac.Text=string.format('Target: %s (%d studs)',ai
+and ai.Name or ah.Parent.Name,math.floor(aj))else ac.Text='Target: none'end end
+task.wait(0.15)end end)if h.TOUCH_ONLY and not d.TouchEnabled then setEnabled(
+false)D.Visible=false I.Visible=false z.Visible=false end end,function(aa)return
+tostring(aa)..'\n'..debug.traceback()end)if aa then __banner(
+'AimAssist loaded OK',_C3(90,255,140),6)else __banner(
+'AimAssist ERROR:\n'..tostring(ab),_C3(255,90,90),30)end
